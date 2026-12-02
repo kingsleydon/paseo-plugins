@@ -7,7 +7,9 @@ import { runProcess, sanitizeEnv } from "../server/process";
 
 describe("runProcess", () => {
   it("pipes stdin and collects stdout", async () => {
-    const result = await runProcess(process.execPath, ["-e", "process.stdin.pipe(process.stdout)"], {
+    // Use file descriptors so the fixture works even when Node's stdio stream adapter drops output.
+    const script = 'const fs = require("node:fs"); fs.writeFileSync(1, fs.readFileSync(0));';
+    const result = await runProcess(process.execPath, ["-e", script], {
       stdin: "hello",
       cwd: tmpdir(),
       env: process.env,
@@ -32,7 +34,12 @@ describe("runProcess", () => {
 
   it("caps stdout and stderr independently in bytes", async () => {
     const limit = 1024 * 1024;
-    const script = `const text = "é".repeat(${limit}); process.stdout.write(text); process.stderr.write(text);`;
+    const script = `
+      const fs = require("node:fs");
+      const text = "é".repeat(${limit});
+      fs.writeFileSync(1, text);
+      fs.writeFileSync(2, text);
+    `;
     const result = await runProcess(process.execPath, ["-e", script], {
       stdin: "",
       cwd: tmpdir(),

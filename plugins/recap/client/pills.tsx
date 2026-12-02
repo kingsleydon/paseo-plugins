@@ -3,10 +3,12 @@ import type {
   PluginButtonIconProps,
   PluginButtonRegistration,
   PluginClientContext,
+  PluginText,
 } from "@getpaseo/plugin/client";
 import { ActivityIndicator } from "react-native";
 import type { RecapEvent, RecapView } from "../shared/recap";
 import { pillPresentation, type PillPresentation } from "./format";
+import { messages } from "./messages";
 import { makeRecapPopover } from "./recap-card";
 import { subscribeToRecaps } from "./recap-subscription";
 
@@ -20,7 +22,7 @@ function pillButton({
   label,
   icon,
   busy,
-}: PillPresentation): Pick<PluginButton, "visible" | "label" | "icon"> {
+}: PillPresentation): Pick<PluginButton<PluginText>, "visible" | "label" | "icon"> {
   return { visible, label, icon: busy ? SpinnerIcon : icon };
 }
 
@@ -36,7 +38,7 @@ export interface RecapPills {
  * transforms, and Hermes rejects class syntax (getpaseo/paseo#5783).
  */
 export function createRecapPills(client: PluginClientContext): RecapPills {
-  const pills = new Map<string, PluginButtonRegistration>();
+  const pills = new Map<string, PluginButtonRegistration<PluginText>>();
   const lifetime = new AbortController();
   const listeners = new Set<() => void>();
   let views: Map<string, RecapView> | undefined;
@@ -75,7 +77,7 @@ export function createRecapPills(client: PluginClientContext): RecapPills {
       workspaceId: agent.workspaceId,
       agentId: agent.id,
       button: {
-        title: "Session recap",
+        title: messages.message("pillTitle"),
         ...pillButton(pillPresentation(views?.get(agent.id), Date.now())),
         behavior: { kind: "popover", Content: popover },
       },

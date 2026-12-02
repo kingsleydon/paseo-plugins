@@ -1,11 +1,12 @@
 import type { PluginButtonContentProps, PluginHostProps } from "@getpaseo/plugin/client";
-import { useRpc } from "@getpaseo/plugin/client";
+import { useRpc, useTranslation } from "@getpaseo/plugin/client";
 import { Icon } from "@getpaseo/plugin/client/ui";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import { recapRegenerateRpc, type RecapView, type StoredRecap } from "../shared/recap";
 import { relativeTime } from "./format";
+import { localizeRecapError, messages } from "./messages";
 
 type Theme = PluginHostProps["theme"];
 
@@ -44,11 +45,6 @@ function useRecapStyles(theme: Theme) {
   }, [theme]);
 }
 
-function recapAge(recap: StoredRecap, now: number): string {
-  const age = relativeTime(recap.generatedAt, now);
-  return age === "now" ? "Just now" : `${age} ago`;
-}
-
 /** Summary, next action, and metadata of one recap. Plain text only: model output is untrusted. */
 function RecapBody({
   theme,
@@ -62,6 +58,7 @@ function RecapBody({
   /** Quiet buttons shown at the end of the metadata line. */
   actions?: ReactNode;
 }) {
+  const { t } = useTranslation(messages);
   const styles = useRecapStyles(theme);
   return (
     <>
@@ -70,16 +67,16 @@ function RecapBody({
       </Text>
       {recap.nextAction && !muted ? (
         <Text style={styles.next} selectable>
-          <Text style={styles.nextLabel}>Next: </Text>
+          <Text style={styles.nextLabel}>{t("next")}</Text>
           {recap.nextAction}
         </Text>
       ) : null}
       <View style={styles.row}>
         <Text style={styles.metaText}>
-          {recap.stale && !muted ? "Out of date · " : ""}
-          {recapAge(recap, Date.now())}
+          {recap.stale && !muted ? t("stale") : ""}
+          {relativeTime(recap.generatedAt, Date.now(), t, "past")}
           {` · ${recap.generator.model ?? recap.generator.provider}`}
-          {recap.trigger === "manual" ? " · manual" : ""}
+          {recap.trigger === "manual" ? t("manual") : ""}
         </Text>
         {actions}
       </View>
@@ -109,6 +106,7 @@ function RecapCard({
 }: PluginButtonContentProps & { agentId: string; source: RecapPopoverSource }) {
   const regenerateRecap = useRpc(recapRegenerateRpc);
   const [showEarlier, setShowEarlier] = useState(false);
+  const { t } = useTranslation(messages);
   const styles = useRecapStyles(theme);
   const getView = () => source.getView(agentId);
   const view = useSyncExternalStore(source.subscribe, getView, getView);
@@ -123,12 +121,14 @@ function RecapCard({
   const recap = view?.recap ?? null;
   const previous = view?.previous ?? [];
   const generating = view?.state === "generating" || regenerate.isPending;
-  const error = view?.error ?? (regenerate.error ? "Could not generate a recap." : null);
+  const error = view?.error == null
+    ? (regenerate.error ? t("generateError") : null)
+    : localizeRecapError(view.error, t);
 
   const generateButton = (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={recap ? "Regenerate recap" : "Generate recap"}
+      accessibilityLabel={t(recap ? "regenerateRecap" : "generateRecap")}
       accessibilityState={{ disabled: generating, busy: generating }}
       disabled={generating}
       onPress={() => regenerate.mutate()}
@@ -144,7 +144,7 @@ function RecapCard({
         <Icon name="RefreshCw" size={12} color={theme.colors.foregroundMuted} />
       ) : null}
       <Text style={recap ? styles.ghostButtonText : styles.buttonText}>
-        {generating ? "Generating…" : recap ? "Regenerate" : "Generate"}
+        {t(generating ? "generating" : recap ? "regenerate" : "generate")}
       </Text>
     </Pressable>
   );
@@ -156,7 +156,7 @@ function RecapCard({
         onPress={() => setShowEarlier((value) => !value)}
         style={({ pressed }) => [styles.ghostButton, pressed && styles.pressed]}
       >
-        <Text style={styles.ghostButtonText}>{showEarlier ? "Hide earlier" : `Earlier (${previous.length})`}</Text>
+        <Text style={styles.ghostButtonText}>{showEarlier ? t("hideEarlier") : t("earlier", { count: previous.length })}</Text>
       </Pressable>
     ) : null;
 
@@ -179,7 +179,7 @@ function RecapCard({
         // Without one, Generate is the card's main action.
         <>
           {!loading && !generating ? (
-            <Text style={styles.meta}>No recap yet. One appears after this agent's next turn, or generate it now.</Text>
+            <Text style={styles.meta}>{t("noRecap")}</Text>
           ) : null}
           <View style={styles.row}>{generateButton}</View>
         </>
