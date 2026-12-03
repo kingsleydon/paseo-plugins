@@ -303,10 +303,10 @@ export class RecapScheduler {
       const userTurns = countUserTurns(agent.timeline);
       if (!manual && (isCompacting(agent.timeline) || userTurns < settings.minTurns)) return skip(null);
       const context = { goal: entry.title, activeTask: latestActiveTask(agent.timeline) };
-      const history = buildRecapHistory(agent.timeline, historyBudget(context), settings.historyExchanges);
+      const history = buildRecapHistory(agent.timeline, historyBudget(context, settings), settings.historyExchanges);
       if (history === "") return skip(RECAP_ERRORS.noConversation);
       this.#setState(entry, "generating", null);
-      const generated = await this.#deps.generate(renderPrompt(history, context), abort.signal, {
+      const generated = await this.#deps.generate(renderPrompt(history, context, settings), abort.signal, {
         agentProvider: entry.provider,
         trigger,
       });

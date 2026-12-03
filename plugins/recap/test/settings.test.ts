@@ -8,7 +8,15 @@ describe("recapSettings", () => {
       turnsBetweenRecaps: 1,
       historyExchanges: 8,
       waitForSubagents: false,
+      language: "auto",
+      style: "",
     });
+  });
+
+  it("trims the writing style and limits its length", () => {
+    expect(recapSettings.schema.parse({ style: "  Be terse.\n" }).style).toBe("Be terse.");
+    expect(recapSettings.schema.safeParse({ style: "s".repeat(2001) }).success).toBe(false);
+    expect(recapSettings.schema.safeParse({ language: "de" }).success).toBe(false);
   });
 
   it("rejects model ids that the CLI could read as flags or extra arguments", () => {
