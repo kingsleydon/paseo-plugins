@@ -7,9 +7,9 @@
     "paseo": ">=0.16.0"
   },
   "media": [
-    "assets/pills.png",
-    "assets/menu.png",
-    "assets/settings.png"
+    "assets/listing-1.png",
+    "assets/listing-2.png",
+    "assets/listing-3.png"
   ],
   "translations": {
     "zh-CN": {
