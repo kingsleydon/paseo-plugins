@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/kingsleydon/paseo-plugins/compare/quick-prompts-v0.3.0...quick-prompts-v0.4.0) (2026-12-03)
+
+
+### Features
+
+* **quick-prompts:** add Spanish and Simplified Chinese localization ([#39](https://github.com/kingsleydon/paseo-plugins/issues/39)) ([138687d](https://github.com/kingsleydon/paseo-plugins/commit/138687dbebebf9245092ac55af1a76019aebace9))
+
 ## [0.3.0](https://github.com/kingsleydon/paseo-plugins/compare/quick-prompts-v0.2.0...quick-prompts-v0.3.0) (2026-11-26)
 
 
