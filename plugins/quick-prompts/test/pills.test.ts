@@ -327,5 +327,6 @@ describe("pill text", () => {
     const chinese = runtime("zh-CN");
     expect(chinese.resolve(pill.button.label)).toBe("提示词");
     expect(chinese.resolve(pill.button.title)).toBe("插入快捷提示词");
+    expect(runtime("ar").resolve(pill.button.title)).toBe("إدراج موجه سريع");
   });
 });
