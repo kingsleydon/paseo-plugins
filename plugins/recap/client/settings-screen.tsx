@@ -22,6 +22,7 @@ import {
   recapModelPlanRpc,
   recapSettings,
   SETTING_RANGES,
+  storedStyle,
   type GeneratorChoice,
   type GeneratorMode,
   type RecapLanguage,
@@ -126,9 +127,7 @@ function StyleInput({ values, theme, save }: { values: RecapSettings; theme: The
       next.trim().length > RECAP_STYLE_MAX_CHARS
         ? { error: t("writingStyleError", { max: RECAP_STYLE_MAX_CHARS }) }
         : { value: next.trim() },
-    (next) => {
-      if (next !== values.style) save({ style: next });
-    },
+    (next) => save({ style: storedStyle(next) }),
   );
   const change = (next: string) => {
     setText(next);
@@ -203,9 +202,7 @@ function NumberInput({
         }
         return { value: String(value) };
       }}
-      onValid={(value) => {
-        if (Number(value) !== current) save({ [setting]: Number(value) });
-      }}
+      onValid={(value) => save({ [setting]: Number(value) })}
     />
   );
 }
@@ -225,12 +222,15 @@ function RecapSettingsForm({ settings, theme }: { settings: ReadySettings; theme
     { label: t("metadataModel"), value: "metadata" },
     ...Object.entries(RECAP_PROVIDERS).map(([value, { label }]) => ({ label, value: value as RecapProvider })),
   ];
-  // Debounced saves fire after later renders; always write onto the latest document.
+  // Debounced saves fire after later renders; always compare with and write onto the latest document.
   const latest = useRef(settings);
   latest.current = settings;
   const save: Save = (patch) => {
     const { values: currentValues, revision } = latest.current;
-    void latest.current.save({ ...currentValues, ...patch }, revision);
+    const changed = (Object.keys(patch) as Array<keyof RecapSettings>).some(
+      (key) => JSON.stringify(patch[key]) !== JSON.stringify(currentValues[key]),
+    );
+    if (changed) void latest.current.save({ ...currentValues, ...patch }, revision);
   };
   // Text fields stay editable while saving; locking them would interrupt typing.
   const disabled = settings.saving;
@@ -333,11 +333,9 @@ function RecapSettingsForm({ settings, theme }: { settings: ReadySettings; theme
                 }
                 return { value: trimmed };
               }}
-              onValid={(next) => {
-                if (next !== model) {
-                  save({ generator: next === "" ? { provider: source } : { provider: source, model: next } });
-                }
-              }}
+              onValid={(next) =>
+                save({ generator: next === "" ? { provider: source } : { provider: source, model: next } })
+              }
             />
           )}
           <SettingsRow

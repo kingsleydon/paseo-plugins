@@ -89,6 +89,12 @@ export const RECAP_DEFAULT_STYLE = `summary: the overall goal, meaningful comple
 
 next_action: only one of these, taken from the conversation: a question the agent asked that the user has not answered, a next step the user and agent agreed on, or the remedy for the current blocker. Otherwise null. Do not ask new questions, invent work, or revive rejected ideas.`;
 
+/** Text equal to the default is stored as empty, so later changes to the default still apply. */
+export function storedStyle(text: string): string {
+  const trimmed = text.trim();
+  return trimmed === RECAP_DEFAULT_STYLE ? "" : trimmed;
+}
+
 export const recapSettings = defineSettings({
   id: "recap",
   scope: "host",
