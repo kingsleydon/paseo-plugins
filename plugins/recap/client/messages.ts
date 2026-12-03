@@ -80,6 +80,16 @@ const en = {
   fallbackOnly: "{{order}}.",
   providerPlan: "{{provider}} agents: {{model}}.",
   otherAgents: "{{own}} Other agents, or if that fails: {{order}}.",
+  advanced: "Advanced",
+  recapLanguage: "Recap language",
+  recapLanguageHint: "“Same as conversation” follows the language you use with the agent.",
+  sameAsConversation: "Same as conversation",
+  writingStyle: "Writing style",
+  writingStyleHint: "What the summary and next step should cover. Your text replaces the default style; leave it empty to use the default shown. The JSON format, word limits, and recap language always apply.",
+  writingStyleError: "Use at most {{max}} characters.",
+  defaultStyle: "Default style",
+  defaultStyleHint: "Copy the default into the field to edit it.",
+  editDefaultStyle: "Edit default",
 } as const;
 
 const es = {
@@ -164,6 +174,16 @@ const es = {
   fallbackOnly: "{{order}}.",
   providerPlan: "Agentes de {{provider}}: {{model}}.",
   otherAgents: "{{own}} Para otros agentes o si lo anterior falla: {{order}}.",
+  advanced: "Avanzado",
+  recapLanguage: "Idioma del resumen",
+  recapLanguageHint: "«Igual que la conversación» sigue el idioma que usas con el agente.",
+  sameAsConversation: "Igual que la conversación",
+  writingStyle: "Estilo de redacción",
+  writingStyleHint: "Qué deben incluir el resumen y el siguiente paso. Tu texto reemplaza el estilo predeterminado; déjalo vacío para usar el predeterminado que se muestra. El formato JSON, los límites de palabras y el idioma del resumen siempre se aplican.",
+  writingStyleError: "Usa como máximo {{max}} caracteres.",
+  defaultStyle: "Estilo predeterminado",
+  defaultStyleHint: "Copia el estilo predeterminado en el campo para editarlo.",
+  editDefaultStyle: "Editar predeterminado",
 } satisfies Record<keyof typeof en, string | Record<string, string>>;
 
 const zhCN = {
@@ -248,6 +268,16 @@ const zhCN = {
   fallbackOnly: "{{order}}。",
   providerPlan: "{{provider}} 智能体：{{model}}。",
   otherAgents: "{{own}}其他智能体，或上述模型失败时：{{order}}。",
+  advanced: "高级",
+  recapLanguage: "回顾语言",
+  recapLanguageHint: "“与对话相同”会跟随你与智能体对话所用的语言。",
+  sameAsConversation: "与对话相同",
+  writingStyle: "写作风格",
+  writingStyleHint: "摘要和下一步应包含的内容。你的文字会替换默认风格；留空则使用显示的默认风格。JSON 格式、字数限制和回顾语言始终适用。",
+  writingStyleError: "最多 {{max}} 个字符。",
+  defaultStyle: "默认风格",
+  defaultStyleHint: "将默认风格复制到输入框中进行编辑。",
+  editDefaultStyle: "编辑默认风格",
 } satisfies Record<keyof typeof en, string | Record<string, string>>;
 
 export const messages = defineTranslations({ resources: { en, es, "zh-CN": zhCN } });

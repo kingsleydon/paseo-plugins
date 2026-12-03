@@ -60,6 +60,8 @@ you type.
 | Recap subagents | Off | Also recap visible agents started by other agents |
 | Wait for subagents | Off | Hold an agent's recap while its subagents run, up to 10 minutes |
 | Recap model | Same as agent | Same as agent, Metadata model, or Claude / Codex / OpenCode with any model id |
+| Recap language | Same as conversation | The language recaps are written in: the conversation's, or one of Paseo's app languages |
+| Writing style | Default style | What the summary and next step cover, up to 2,000 characters. Replaces the default style; the JSON format, word limits, and language always apply |
 
 ## How it works
 

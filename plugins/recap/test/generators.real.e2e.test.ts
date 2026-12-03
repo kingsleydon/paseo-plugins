@@ -47,11 +47,11 @@ describe.skipIf(!enabled)("real recap generation", () => {
         log: (message, detail) => console.error(message, detail),
       });
       const context = { goal: "paseo-recap plugin", activeTask: latestActiveTask(timeline) };
-      const { historyExchanges } = recapSettings.schema.parse({});
-      const history = buildRecapHistory(timeline, historyBudget(context), historyExchanges);
+      const settings = recapSettings.schema.parse({});
+      const history = buildRecapHistory(timeline, historyBudget(context, settings), settings.historyExchanges);
       const started = Date.now();
       const recap = await generator.generate(
-        renderPrompt(history, context),
+        renderPrompt(history, context, settings),
         resolveCandidates(choice, { config: {}, providers: [] }),
         new AbortController().signal,
       );

@@ -23,6 +23,8 @@ Open **Settings → Plugins → paseo-recap → Recap**.
 - **Recent exchanges to read.** How many of your messages and the replies a recap reads, from 1 to 100. The default is 8.
 - **Recap subagents** and **Wait for subagents.** Recap visible agents started by other agents, and hold a parent's recap while its visible subagents run, for up to 10 minutes.
 - **Recap model.** Recaps pick a model the way Paseo's metadata generation does: the models set in Paseo's metadata generation settings, then Paseo's small models that are installed, such as Claude Haiku. By default an agent whose own provider has one of those small models is recapped by it first. You can also choose any Claude, Codex, or OpenCode model by name. The settings page lists the exact models that will run.
+- **Recap language** (under **Advanced**). By default a recap is written in the language you use with the agent. You can instead choose one of Paseo's app languages.
+- **Writing style** (under **Advanced**). Describe what the summary and next step should cover, in up to 2,000 characters. Your text replaces the default style instead of adding to it, as Paseo's own metadata generation instructions do. Leave it empty to use the default, which the field shows. The JSON format, word limits, and recap language always apply.
 
 ## Data and permissions
 

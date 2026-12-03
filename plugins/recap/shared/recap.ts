@@ -62,6 +62,39 @@ function rangedInt(key: keyof typeof SETTING_RANGES, fallback: number) {
   return z.number().int().min(min).max(max).default(fallback);
 }
 
+/** Paseo's app locales, in the order the settings screen lists them. */
+export const RECAP_LANGUAGES = {
+  en: { name: "English", nativeName: "English" },
+  es: { name: "Spanish", nativeName: "Español" },
+  fr: { name: "French", nativeName: "Français" },
+  ja: { name: "Japanese", nativeName: "日本語" },
+  ko: { name: "Korean", nativeName: "한국어" },
+  "pt-BR": { name: "Brazilian Portuguese", nativeName: "Português brasileiro" },
+  ru: { name: "Russian", nativeName: "Русский" },
+  ar: { name: "Arabic", nativeName: "العربية" },
+  "zh-CN": { name: "Simplified Chinese", nativeName: "简体中文" },
+} as const satisfies Record<string, { name: string; nativeName: string }>;
+export type RecapLanguage = keyof typeof RECAP_LANGUAGES;
+
+/** `auto` writes in the language of the conversation. */
+const RecapLanguageSchema = z.enum(["auto", ...(Object.keys(RECAP_LANGUAGES) as RecapLanguage[])]);
+
+export const RECAP_STYLE_MAX_CHARS = 2000;
+
+/**
+ * What a recap covers. A custom writing style replaces this wholesale; the JSON shape, word limits,
+ * and language are part of the fixed prompt contract.
+ */
+export const RECAP_DEFAULT_STYLE = `summary: the overall goal, meaningful completed progress, and any material blocker. Use the latest user message for current scope and corrections; do not let the latest subtask erase earlier progress. Keep unresolved caveats such as not deployed, not tested, or waiting on review. Distinguish proposed, implemented, tested, and shipped work. Prefer concrete results over descriptions of investigating. Skip root-cause narrative, implementation internals, and secondary to-dos.
+
+next_action: only one of these, taken from the conversation: a question the agent asked that the user has not answered, a next step the user and agent agreed on, or the remedy for the current blocker. Otherwise null. Do not ask new questions, invent work, or revive rejected ideas.`;
+
+/** Text equal to the default is stored as empty, so later changes to the default still apply. */
+export function storedStyle(text: string): string {
+  const trimmed = text.trim();
+  return trimmed === RECAP_DEFAULT_STYLE ? "" : trimmed;
+}
+
 export const recapSettings = defineSettings({
   id: "recap",
   scope: "host",
@@ -80,6 +113,9 @@ export const recapSettings = defineSettings({
     includeSubagents: z.boolean().default(false),
     /** Hold a parent's recap while its subagents run (at most 10 minutes), as Claude Code does. */
     waitForSubagents: z.boolean().default(false),
+    language: RecapLanguageSchema.default("auto"),
+    /** Replaces RECAP_DEFAULT_STYLE when not empty. */
+    style: z.string().trim().max(RECAP_STYLE_MAX_CHARS).default(""),
   }),
 });
 export type RecapSettings = z.output<typeof recapSettings.schema>;

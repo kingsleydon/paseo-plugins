@@ -7,19 +7,25 @@ import {
   SettingsSection,
   SettingsSelect,
   SettingsSwitch,
+  TextInput,
 } from "@getpaseo/plugin/client/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { Text } from "react-native";
+import { Text, View } from "react-native";
 import {
   isRecapProvider,
   MODEL_ID_PATTERN,
+  RECAP_DEFAULT_STYLE,
+  RECAP_LANGUAGES,
   RECAP_PROVIDERS,
+  RECAP_STYLE_MAX_CHARS,
   recapModelPlanRpc,
   recapSettings,
   SETTING_RANGES,
+  storedStyle,
   type GeneratorChoice,
   type GeneratorMode,
+  type RecapLanguage,
   type RecapProvider,
   type RecapSettings,
 } from "../shared/recap";
@@ -31,6 +37,7 @@ const SAVE_DELAY_MS = 600;
 
 type ReadySettings = Extract<SettingsState<typeof recapSettings.schema>, { status: "ready" }>;
 type Save = (patch: Partial<RecapSettings>) => void;
+type Theme = PluginSurfaceProps["theme"];
 
 type ModelSource = GeneratorMode | RecapProvider;
 
@@ -51,28 +58,13 @@ function generatorFor(source: ModelSource): GeneratorMode | GeneratorChoice {
   return isRecapProvider(source) ? { provider: source } : source;
 }
 
+type Parse = (text: string) => { value: string } | { error: string };
+
 /**
- * A text field that saves once its value is valid and typing pauses. Invalid text stays in the
- * field with an explanation and is never saved.
+ * Saves text once it is valid and typing pauses. Invalid text stays in the field with an
+ * explanation and is never saved.
  */
-function ValidatedInput({
-  label,
-  hint,
-  initialValue,
-  placeholder,
-  disabled,
-  parse,
-  onValid,
-}: {
-  label: string;
-  hint: string;
-  initialValue: string;
-  placeholder?: string;
-  disabled: boolean;
-  /** Returns the value to save, or an error message. */
-  parse(text: string): { value: string } | { error: string };
-  onValid(value: string): void;
-}) {
+function useDebouncedSave(parse: Parse, onValid: (value: string) => void) {
   const [error, setError] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
@@ -91,6 +83,28 @@ function ValidatedInput({
     setError(null);
     timer.current = setTimeout(() => onValid(result.value), SAVE_DELAY_MS);
   };
+  return { error, onChangeText };
+}
+
+function ValidatedInput({
+  label,
+  hint,
+  initialValue,
+  placeholder,
+  disabled,
+  parse,
+  onValid,
+}: {
+  label: string;
+  hint: string;
+  initialValue: string;
+  placeholder?: string;
+  disabled: boolean;
+  /** Returns the value to save, or an error message. */
+  parse: Parse;
+  onValid(value: string): void;
+}) {
+  const { error, onChangeText } = useDebouncedSave(parse, onValid);
   return (
     <SettingsInput
       label={label}
@@ -101,6 +115,58 @@ function ValidatedInput({
       error={error}
       onChangeText={onChangeText}
     />
+  );
+}
+
+/** A multiline writing style. Empty uses the default, which shows as the placeholder. */
+function StyleInput({ values, theme, save }: { values: RecapSettings; theme: Theme; save: Save }) {
+  const { t } = useTranslation(messages);
+  const [text, setText] = useState(values.style);
+  const { error, onChangeText } = useDebouncedSave(
+    (next) =>
+      next.trim().length > RECAP_STYLE_MAX_CHARS
+        ? { error: t("writingStyleError", { max: RECAP_STYLE_MAX_CHARS }) }
+        : { value: next.trim() },
+    (next) => save({ style: storedStyle(next) }),
+  );
+  const change = (next: string) => {
+    setText(next);
+    onChangeText(next);
+  };
+  return (
+    <>
+      <SettingsRow label={t("writingStyle")} hint={t("writingStyleHint")} error={error} />
+      <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+        <TextInput
+          multiline
+          value={text}
+          onChangeText={change}
+          placeholder={RECAP_DEFAULT_STYLE}
+          placeholderTextColor={theme.colors.foregroundMuted}
+          accessibilityLabel={t("writingStyle")}
+          style={{
+            minHeight: 160,
+            padding: 10,
+            borderWidth: 1,
+            borderRadius: 8,
+            borderColor: error ? theme.colors.statusDanger : theme.colors.border,
+            backgroundColor: theme.colors.surface1,
+            color: theme.colors.foreground,
+            fontSize: 14,
+            lineHeight: 20,
+            textAlignVertical: "top",
+          }}
+        />
+      </View>
+      {text === "" ? (
+        <SettingsAction
+          label={t("defaultStyle")}
+          hint={t("defaultStyleHint")}
+          actionLabel={t("editDefaultStyle")}
+          onPress={() => change(RECAP_DEFAULT_STYLE)}
+        />
+      ) : null}
+    </>
   );
 }
 
@@ -136,27 +202,35 @@ function NumberInput({
         }
         return { value: String(value) };
       }}
-      onValid={(value) => {
-        if (Number(value) !== current) save({ [setting]: Number(value) });
-      }}
+      onValid={(value) => save({ [setting]: Number(value) })}
     />
   );
 }
 
-function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
+function RecapSettingsForm({ settings, theme }: { settings: ReadySettings; theme: Theme }) {
   const { t } = useTranslation(messages);
   const { values } = settings;
+  const languageOptions: ReadonlyArray<{ label: string; value: RecapSettings["language"] }> = [
+    { label: t("sameAsConversation"), value: "auto" },
+    ...Object.entries(RECAP_LANGUAGES).map(([value, { nativeName }]) => ({
+      label: nativeName,
+      value: value as RecapLanguage,
+    })),
+  ];
   const modelSourceOptions: ReadonlyArray<{ label: string; value: ModelSource }> = [
     { label: t("sameAsAgent"), value: "auto" },
     { label: t("metadataModel"), value: "metadata" },
     ...Object.entries(RECAP_PROVIDERS).map(([value, { label }]) => ({ label, value: value as RecapProvider })),
   ];
-  // Debounced saves fire after later renders; always write onto the latest document.
+  // Debounced saves fire after later renders; always compare with and write onto the latest document.
   const latest = useRef(settings);
   latest.current = settings;
   const save: Save = (patch) => {
     const { values: currentValues, revision } = latest.current;
-    void latest.current.save({ ...currentValues, ...patch }, revision);
+    const changed = (Object.keys(patch) as Array<keyof RecapSettings>).some(
+      (key) => JSON.stringify(patch[key]) !== JSON.stringify(currentValues[key]),
+    );
+    if (changed) void latest.current.save({ ...currentValues, ...patch }, revision);
   };
   // Text fields stay editable while saving; locking them would interrupt typing.
   const disabled = settings.saving;
@@ -259,11 +333,9 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
                 }
                 return { value: trimmed };
               }}
-              onValid={(next) => {
-                if (next !== model) {
-                  save({ generator: next === "" ? { provider: source } : { provider: source, model: next } });
-                }
-              }}
+              onValid={(next) =>
+                save({ generator: next === "" ? { provider: source } : { provider: source, model: next } })
+              }
             />
           )}
           <SettingsRow
@@ -276,6 +348,19 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
                   : t("checking")
             }
           />
+        </SettingsCard>
+      </SettingsSection>
+      <SettingsSection title={t("advanced")}>
+        <SettingsCard>
+          <SettingsSelect
+            label={t("recapLanguage")}
+            hint={t("recapLanguageHint")}
+            value={values.language}
+            options={languageOptions}
+            disabled={disabled}
+            onValueChange={(language) => save({ language })}
+          />
+          <StyleInput values={values} theme={theme} save={save} />
         </SettingsCard>
       </SettingsSection>
       {settings.saveError ? (
@@ -313,5 +398,5 @@ export function RecapSettingsScreen({ theme }: PluginSurfaceProps) {
       </SettingsSection>
     );
   }
-  return <RecapSettingsForm settings={settings} />;
+  return <RecapSettingsForm settings={settings} theme={theme} />;
 }
