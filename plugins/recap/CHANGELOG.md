@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.0](https://github.com/kingsleydon/paseo-plugins/compare/recap-v0.3.0...recap-v0.4.0) (2026-12-03)
+
+
+### Features
+
+* **recap:** add Simplified Chinese localization ([#37](https://github.com/kingsleydon/paseo-plugins/issues/37)) ([cfa3824](https://github.com/kingsleydon/paseo-plugins/commit/cfa38246d7b1a92b264ffc35f1ad7bab9ba9f410))
+* **recap:** add Spanish localization ([#33](https://github.com/kingsleydon/paseo-plugins/issues/33)) ([a4c66b8](https://github.com/kingsleydon/paseo-plugins/commit/a4c66b86604bf3e59fe3f911fe2aeb8ef4d41d99))
+* **recap:** choose recap language and writing style ([#38](https://github.com/kingsleydon/paseo-plugins/issues/38)) ([b9878bc](https://github.com/kingsleydon/paseo-plugins/commit/b9878bc8f431767e6f1e99bfb5d52ed2b52044aa))
+
 ## [0.3.0](https://github.com/kingsleydon/paseo-plugins/compare/recap-v0.2.5...recap-v0.3.0) (2026-11-26)
 
 
