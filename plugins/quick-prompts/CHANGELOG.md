@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/kingsleydon/paseo-plugins/compare/quick-prompts-v0.4.0...quick-prompts-v0.5.0) (2026-12-03)
+
+
+### Features
+
+* improve registry listings with icons and Simplified Chinese ([#40](https://github.com/kingsleydon/paseo-plugins/issues/40)) ([b8c2f9d](https://github.com/kingsleydon/paseo-plugins/commit/b8c2f9d1ae30a30f7929051ad68c923d19592d8e))
+* **quick-prompts:** add French, Japanese, Korean, Portuguese, Russian, and Arabic localization ([#42](https://github.com/kingsleydon/paseo-plugins/issues/42)) ([2b3965f](https://github.com/kingsleydon/paseo-plugins/commit/2b3965f7ad9583d406dcdf885bf71dda555adc00))
+
 ## [0.4.0](https://github.com/kingsleydon/paseo-plugins/compare/quick-prompts-v0.3.0...quick-prompts-v0.4.0) (2026-12-03)
 
 

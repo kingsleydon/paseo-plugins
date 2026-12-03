@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/kingsleydon/paseo-plugins/compare/recap-v0.4.0...recap-v0.5.0) (2026-12-03)
+
+
+### Features
+
+* improve registry listings with icons and Simplified Chinese ([#40](https://github.com/kingsleydon/paseo-plugins/issues/40)) ([b8c2f9d](https://github.com/kingsleydon/paseo-plugins/commit/b8c2f9d1ae30a30f7929051ad68c923d19592d8e))
+* **recap:** add French, Japanese, Korean, Portuguese, Russian, and Arabic localization ([#41](https://github.com/kingsleydon/paseo-plugins/issues/41)) ([baa682d](https://github.com/kingsleydon/paseo-plugins/commit/baa682d017f7ff90c21f748c5a795377aab21441))
+
 ## [0.4.0](https://github.com/kingsleydon/paseo-plugins/compare/recap-v0.3.0...recap-v0.4.0) (2026-12-03)
 
 
