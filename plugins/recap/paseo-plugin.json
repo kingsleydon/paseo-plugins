@@ -1,7 +1,18 @@
 {
   "id": "paseo-recap",
   "description": "Writes a short recap of each agent's goal, progress, and next step after every turn, like Claude Code's session recap.",
+  "icon": "assets/icon.png",
+  "media": [
+    "docs/images/listing-1.png",
+    "docs/images/listing-2.png",
+    "docs/images/listing-3.png"
+  ],
   "requirements": {
     "paseo": ">=0.16.0"
+  },
+  "translations": {
+    "zh-CN": {
+      "description": "每轮结束后为每个智能体写一段简短回顾，概括目标、进展和下一步，类似 Claude Code 的会话回顾。"
+    }
   }
 }

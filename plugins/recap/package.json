@@ -6,6 +6,11 @@
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
+    "OVERVIEW.*.md",
+    "assets/",
+    "docs/images/listing-1.png",
+    "docs/images/listing-2.png",
+    "docs/images/listing-3.png",
     "index.client.ts",
     "index.client.tsx",
     "index.server.ts",

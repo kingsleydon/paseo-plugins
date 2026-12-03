@@ -7,7 +7,10 @@ what is done, and the next step — and shows it right in the conversation. Glan
 know where it is, without scrolling back. Works with every provider Paseo runs: Claude, Codex,
 OpenCode, OMP, Pi, and custom agents.
 
-![After an agent fixes a login bug, a muted recap line sums up the work and the next step, with the Recap pill above the composer](docs/images/recap.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/recap-light.png">
+  <img src="docs/images/recap.png" alt="After an agent adds a cart discount, a muted recap line sums up the work and the next step, with the Recap pill above the composer">
+</picture>
 
 ## Features
 
@@ -49,6 +52,8 @@ Recaps start with the next completed turn of each agent. For an agent that is al
 
 **Settings → Plugins → paseo-recap → Recap.** Numbers and model names are typed in and validated as
 you type.
+
+<p align="center"><img src="docs/images/recap-settings.png" width="560" alt="The Recap settings screen: Recap model set to OpenCode with a model name, and the Advanced section with Recap language and Writing style"></p>
 
 | Setting | Default | Description |
 |---|---|---|
