@@ -294,7 +294,7 @@ const fr = {
   insertMenu: "Insérer un prompt rapide",
   managePrompts: "Gérer les prompts",
   separatePills: "Boutons séparés",
-  oneMenuPill: "Un seul bouton menu",
+  oneMenuPill: "Un seul bouton avec menu",
   findPromptsPrompt:
     "Parcourez mes anciennes sessions d’agents Paseo avec les outils Paseo (listez mes agents et lisez leur " +
     "activité) et trouvez les messages de suivi que j’envoie le plus souvent. Proposez-moi les 5 prompts " +
@@ -327,7 +327,7 @@ const fr = {
   unsavedEdits: "Modifications non enregistrées",
   unsavedEditsHint: "Ces prompts ont été supprimés sur un autre appareil avant l’enregistrement de vos modifications.",
   discardEdits: "Abandonner ces modifications",
-  dismiss: "Ignorer",
+  dismiss: "Fermer",
   pasteExport: "Collez le texte copié avec Exporter.",
   nothingToImport: "Aucun prompt à importer.",
   importTooMany: "Importez au maximum {{max}} prompts rapides.",
@@ -367,11 +367,11 @@ const fr = {
   intro:
     "Les prompts rapides apparaissent au-dessus de la zone de saisie de chaque agent, sous forme de boutons séparés ou dans un seul menu Prompts. En choisir un envoie le prompt à cet agent ou, si Envoyer immédiatement est désactivé, le place dans la zone de saisie. Les modifications sont enregistrées automatiquement.",
   noPrompts: "Aucun prompt rapide pour l’instant.",
-  promptCount: "{{saved}} prompts rapides sur {{max}}.",
+  promptCount: "{{saved}} sur {{max}} prompts rapides.",
   labelLimit: "Les étiquettes peuvent contenir jusqu’à {{max}} caractères.",
   sentences: "{{first}} {{second}}",
   showAs: "Affichage des prompts",
-  showAsHint: "Les boutons séparés affichent un bouton par prompt ; un seul bouton menu les regroupe dans un menu.",
+  showAsHint: "Les boutons séparés affichent un bouton par prompt ; un seul bouton avec menu les regroupe dans un menu.",
   sendRightAway: "Envoyer immédiatement",
   sendRightAwayHint:
     "Activé : le prompt est envoyé dès que vous le touchez. Désactivé : il va dans la zone de saisie pour que vous puissiez d’abord le modifier.",
@@ -418,7 +418,7 @@ const ja = {
   draftPrompt: "プロンプト: {{text}}",
   copy: "コピー",
   copied: "コピーしました",
-  copySelectError: "コピーできませんでした。テキストを選択してコピーを使用してください。",
+  copySelectError: "コピーできませんでした。テキストを選択して「コピー」を使用してください。",
   copyError: "コピーできませんでした。もう一度お試しください。",
   unsavedEdits: "未保存の変更",
   unsavedEditsHint: "これらのプロンプトは、変更が保存される前に別のデバイスで削除されました。",
@@ -461,7 +461,7 @@ const ja = {
   saved: "保存済み",
   notSaved: "未保存",
   intro:
-    "クイックプロンプトは各エージェントの入力欄の上に、個別のボタンまたは 1 つのプロンプトメニューとして表示されます。選択するとそのエージェントにプロンプトを送信します。すぐに送信がオフの場合は入力欄に入ります。変更は自動的に保存されます。",
+    "クイックプロンプトは各エージェントの入力欄の上に、個別のボタンまたは 1 つのプロンプトメニューとして表示されます。選択するとそのエージェントにプロンプトを送信します。「すぐに送信」がオフの場合は入力欄に入ります。変更は自動的に保存されます。",
   noPrompts: "クイックプロンプトはまだありません。",
   promptCount: "クイックプロンプト {{saved}}/{{max}} 件。",
   labelLimit: "ラベルは最大 {{max}} 文字です。",
@@ -612,7 +612,7 @@ const ptBR = {
   unsavedEdits: "Alterações não salvas",
   unsavedEditsHint: "Estes prompts foram excluídos em outro dispositivo antes que suas alterações fossem salvas.",
   discardEdits: "Descartar estas alterações",
-  dismiss: "Dispensar",
+  dismiss: "Fechar",
   pasteExport: "Cole o texto copiado com Exportar.",
   nothingToImport: "Não há prompts para importar.",
   importTooMany: "Importe no máximo {{max}} prompts rápidos.",
@@ -678,7 +678,7 @@ const ru = {
   oneMenuPill: "Одна кнопка с меню",
   findPromptsPrompt:
     "Просмотрите мои прошлые сессии агентов Paseo с помощью инструментов Paseo (выведите список моих агентов и " +
-    "прочитайте их активность) и найдите последующие сообщения, которые я отправляю чаще всего. Предложите 5 самых " +
+    "изучите их активность) и найдите последующие сообщения, которые я отправляю чаще всего. Предложите 5 самых " +
     "полезных для меня быстрых промптов. Для каждого укажите короткую метку (не длиннее 40 символов) и полный " +
     "текст промпта, сформулированный так, чтобы он подходил для любой задачи. Ничего не меняйте; просто " +
     "перечислите их, чтобы их можно было добавить в «Быстрые промпты».",
@@ -690,8 +690,8 @@ const ru = {
   labelPlaceholder: "Метка",
   promptPlaceholder: "Промпт, который получит агент",
   unnamedPrompt: "быстрый промпт {{number}}",
-  labelFor: "Метка для {{name}}",
-  promptFor: "Промпт для {{name}}",
+  labelFor: "Метка промпта «{{name}}»",
+  promptFor: "Текст промпта «{{name}}»",
   moveUp: "Переместить {{name}} вверх",
   moveDown: "Переместить {{name}} вниз",
   deletePrompt: "Удалить {{name}}",
@@ -841,7 +841,7 @@ const ar = {
   saved: "تم الحفظ",
   notSaved: "غير محفوظ",
   intro:
-    "تظهر الموجهات السريعة فوق محرر الرسائل لكل وكيل، كأزرار منفصلة أو في قائمة الموجهات الواحدة. يؤدي اختيار أحدها إلى إرسال الموجه إلى ذلك الوكيل، أو إلى وضعه في محرر الرسائل إذا كان خيار إرسال فوري متوقفًا. تُحفظ التغييرات تلقائيًا.",
+    "تظهر الموجهات السريعة فوق محرر الرسائل لكل وكيل، كأزرار منفصلة أو في قائمة واحدة باسم «الموجهات». يؤدي اختيار أحدها إلى إرسال الموجه إلى ذلك الوكيل، أو إلى وضعه في محرر الرسائل إذا كان خيار إرسال فوري متوقفًا. تُحفظ التغييرات تلقائيًا.",
   noPrompts: "لا توجد موجهات سريعة بعد.",
   promptCount: "الموجهات السريعة: {{saved}} من {{max}}.",
   labelLimit: "يمكن أن يصل طول التسميات إلى {{max}} حرفًا.",
@@ -849,7 +849,7 @@ const ar = {
   showAs: "طريقة عرض الموجهات",
   showAsHint: "تعرض الأزرار المنفصلة زرًا لكل موجه؛ ويجمعها زر القائمة الواحد في قائمة واحدة.",
   sendRightAway: "إرسال فوري",
-  sendRightAwayHint: "عند التشغيل: يُرسَل الموجه عند النقر عليه. عند الإيقاف: يُوضع في محرر الرسائل لتعدّله أولًا.",
+  sendRightAwayHint: "مفعّل: يُرسَل الموجه عند النقر عليه. معطّل: يُوضع في محرر الرسائل لتعدّله أولًا.",
   loading: "جارٍ تحميل الموجهات السريعة…",
 } satisfies Record<keyof typeof en, string>;
 
