@@ -1,6 +1,11 @@
 {
   "id": "paseo-recap",
   "description": "Writes a short recap of each agent's goal, progress, and next step after every turn, like Claude Code's session recap.",
+  "icon": "assets/icon.png",
+  "media": [
+    "docs/images/recap.png",
+    "docs/images/recap-card.png"
+  ],
   "requirements": {
     "paseo": ">=0.16.0"
   },
