@@ -13,7 +13,7 @@ you can edit it first.
 
 ![The single Prompts menu pill open, listing the saved prompts and Manage prompts](assets/menu.png)
 
-![The Quick prompts settings screen with four prompt rows, Show prompts as, and the prompt-ideas tip](assets/settings.png)
+![The Quick prompts settings screen with four prompt rows, Show prompts as, Send right away, Export and Import, and the prompt-ideas tip](assets/settings.png)
 
 <p align="center"><img src="assets/settings-light.png" width="320" alt="The Quick prompts settings screen in the light theme on a narrow window"></p>
 

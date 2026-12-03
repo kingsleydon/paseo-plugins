@@ -10,6 +10,7 @@
     "assets/",
     "docs/images/recap.png",
     "docs/images/recap-card.png",
+    "docs/images/recap-settings.png",
     "index.client.ts",
     "index.client.tsx",
     "index.server.ts",
