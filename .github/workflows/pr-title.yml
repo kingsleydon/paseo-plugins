@@ -2,7 +2,10 @@
 name: PR title
 
 on:
-  pull_request_target:
+  # Not pull_request_target: GitHub blocks it in public repositories by default since 2026-12-02
+  # (https://github.blog/changelog/2026-11-02-pull_request_target-blocked-by-default-december-2/).
+  # Reading the title needs only a read-only token, which fork PRs also get.
+  pull_request:
     types: [opened, reopened, edited, synchronize]
 
 permissions: {}
