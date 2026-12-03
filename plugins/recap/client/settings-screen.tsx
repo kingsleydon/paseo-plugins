@@ -1,4 +1,4 @@
-import { useRpc, useSettings, type PluginSurfaceProps, type SettingsState } from "@getpaseo/plugin/client";
+import { useRpc, useSettings, useTranslation, type PluginSurfaceProps, type SettingsState } from "@getpaseo/plugin/client";
 import {
   SettingsAction,
   SettingsCard,
@@ -24,6 +24,7 @@ import {
   type RecapSettings,
 } from "../shared/recap";
 import { describePlan } from "./format";
+import { messages, type Translate } from "./messages";
 
 /** Typing pauses this long before a valid value is saved, so each keystroke is not a save. */
 const SAVE_DELAY_MS = 600;
@@ -33,22 +34,11 @@ type Save = (patch: Partial<RecapSettings>) => void;
 
 type ModelSource = GeneratorMode | RecapProvider;
 
-const MODEL_SOURCE_OPTIONS: ReadonlyArray<{ label: string; value: ModelSource }> = [
-  { label: "Same as agent", value: "auto" },
-  { label: "Metadata model", value: "metadata" },
-  ...Object.entries(RECAP_PROVIDERS).map(([value, { label }]) => ({ label, value: value as RecapProvider })),
-];
-
-const MODE_HINTS: Record<GeneratorMode, string> = {
-  auto: "Recaps use the agent's own provider when it has a small model, so the conversation stays with the vendor you chose. Otherwise they pick a model the way Paseo's Metadata generation does.",
-  metadata:
-    "Recaps pick a model the way Paseo's Metadata generation does: the models set there, then Paseo's small models that are installed.",
-};
-const CLI_HINT = " Runs the provider's CLI on this computer with your existing login.";
-
-function modelSourceHint(source: ModelSource): string {
-  const hint = isRecapProvider(source) ? `Recaps always use ${RECAP_PROVIDERS[source].label}.` : MODE_HINTS[source];
-  return hint + CLI_HINT;
+function modelSourceHint(source: ModelSource, t: Translate): string {
+  const hint = isRecapProvider(source)
+    ? t("fixedProviderHint", { provider: RECAP_PROVIDERS[source].label })
+    : t(source === "auto" ? "autoHint" : "metadataHint");
+  return hint + t("cliHint");
 }
 
 function modelSource(generator: RecapSettings["generator"]): ModelSource {
@@ -129,19 +119,20 @@ function NumberInput({
   disabled: boolean;
   save: Save;
 }) {
+  const { t } = useTranslation(messages);
   const { min, max } = SETTING_RANGES[setting];
   const current = values[setting];
   return (
     <ValidatedInput
       label={label}
-      hint={`${hint} ${min}–${max}.`}
+      hint={t("numberHint", { hint, min, max })}
       initialValue={String(current)}
       disabled={disabled}
       parse={(text) => {
         const trimmed = text.trim();
         const value = Number(trimmed);
         if (!/^\d+$/.test(trimmed) || value < min || value > max) {
-          return { error: `Enter a whole number from ${min} to ${max}.` };
+          return { error: t("wholeNumber", { min, max }) };
         }
         return { value: String(value) };
       }}
@@ -153,7 +144,13 @@ function NumberInput({
 }
 
 function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
+  const { t } = useTranslation(messages);
   const { values } = settings;
+  const modelSourceOptions: ReadonlyArray<{ label: string; value: ModelSource }> = [
+    { label: t("sameAsAgent"), value: "auto" },
+    { label: t("metadataModel"), value: "metadata" },
+    ...Object.entries(RECAP_PROVIDERS).map(([value, { label }]) => ({ label, value: value as RecapProvider })),
+  ];
   // Debounced saves fire after later renders; always write onto the latest document.
   const latest = useRef(settings);
   latest.current = settings;
@@ -175,74 +172,74 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
 
   return (
     <>
-      <SettingsSection title="Automatic recaps">
+      <SettingsSection title={t("automaticRecaps")}>
         <SettingsCard>
           <SettingsSwitch
-            label="Generate recaps automatically"
-            hint="/paseo-recap and the pill always work."
+            label={t("autoRecap")}
+            hint={t("autoRecapHint")}
             value={values.autoRecap}
             disabled={disabled}
             onValueChange={(autoRecap) => save({ autoRecap })}
           />
           <NumberInput
             setting="turnsBetweenRecaps"
-            label="Every N turns"
-            hint="Completed turns between recaps; 1 recaps after every turn."
+            label={t("everyTurns")}
+            hint={t("everyTurnsHint")}
             values={values}
             disabled={autoInputDisabled}
             save={save}
           />
           <NumberInput
             setting="idleDelaySeconds"
-            label="Wait after a turn (seconds)"
-            hint="If you reply sooner, that turn is not recapped."
+            label={t("waitAfterTurn")}
+            hint={t("waitAfterTurnHint")}
             values={values}
             disabled={autoInputDisabled}
             save={save}
           />
           <NumberInput
             setting="minTurns"
-            label="Start after (messages)"
-            hint="Your messages before a session gets its first recap."
+            label={t("startAfter")}
+            hint={t("startAfterHint")}
             values={values}
             disabled={autoInputDisabled}
             save={save}
           />
           <SettingsSwitch
-            label="Recap subagents"
-            hint="Also recap agents that other agents start."
+            label={t("includeSubagents")}
+            hint={t("includeSubagentsHint")}
             value={values.includeSubagents}
             disabled={autoDisabled}
             onValueChange={(includeSubagents) => save({ includeSubagents })}
           />
           <SettingsSwitch
-            label="Wait for subagents"
-            hint="Hold an agent's recap while its subagents run, up to 10 minutes."
+            label={t("waitForSubagents")}
+            hint={t("waitForSubagentsHint")}
             value={values.waitForSubagents}
             disabled={autoDisabled}
             onValueChange={(waitForSubagents) => save({ waitForSubagents })}
           />
         </SettingsCard>
       </SettingsSection>
-      <SettingsSection title="Recap content">
+      <SettingsSection title={t("content")}>
         <SettingsCard>
           <NumberInput
             setting="historyExchanges"
-            label="Recent exchanges to read"
-            hint="Each is one of your messages and the reply. Text only, within about 8,000 tokens; the oldest are dropped first."
+            label={t("exchanges")}
+            hint={t("exchangesHint")}
             values={values}
             disabled={false}
             save={save}
           />
         </SettingsCard>
       </SettingsSection>
-      <SettingsSection title="Model">
+      <SettingsSection title={t("model")}>
         <SettingsCard>
           <SettingsSelect
-            label="Recap model"
-            hint={modelSourceHint(source)}
+            label={t("recapModel")}
+            hint={modelSourceHint(source, t)}
             value={source}
-            options={MODEL_SOURCE_OPTIONS}
+            options={modelSourceOptions}
             disabled={disabled}
             onValueChange={(next) => save({ generator: generatorFor(next) })}
           />
@@ -250,15 +247,15 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
             <ValidatedInput
               // Remount per provider so the field shows the newly selected provider's model.
               key={source}
-              label="Model name"
-              hint="Any model id the CLI accepts. Leave empty for the provider's small model from Paseo's list, or the CLI's default."
+              label={t("modelName")}
+              hint={t("modelNameHint")}
               initialValue={model}
-              placeholder="Small model"
+              placeholder={t("modelPlaceholder")}
               disabled={false}
               parse={(text) => {
                 const trimmed = text.trim();
                 if (trimmed !== "" && (trimmed.length > 200 || !MODEL_ID_PATTERN.test(trimmed))) {
-                  return { error: "Use letters, digits, and . _ : / @ + - only, without spaces." };
+                  return { error: t("modelNameError") };
                 }
                 return { value: trimmed };
               }}
@@ -270,21 +267,21 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
             />
           )}
           <SettingsRow
-            label="Will use"
+            label={t("willUse")}
             hint={
               plan.data
-                ? describePlan(plan.data)
+                ? describePlan(plan.data, t)
                 : plan.isError
-                  ? "Could not read Paseo's model settings."
-                  : "Checking…"
+                  ? t("readModelError")
+                  : t("checking")
             }
           />
         </SettingsCard>
       </SettingsSection>
       {settings.saveError ? (
-        <SettingsSection title="Error">
+        <SettingsSection title={t("error")}>
           <SettingsCard>
-            <SettingsRow label="Could not save settings" error={settings.saveError} />
+            <SettingsRow label={t("saveError")} error={settings.saveError} />
           </SettingsCard>
         </SettingsSection>
       ) : null}
@@ -293,22 +290,23 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
 }
 
 export function RecapSettingsScreen({ theme }: PluginSurfaceProps) {
+  const { t } = useTranslation(messages);
   const settings = useSettings(recapSettings);
 
   if (settings.status === "loading") {
-    return <Text style={{ color: theme.colors.foregroundMuted }}>Loading…</Text>;
+    return <Text style={{ color: theme.colors.foregroundMuted }}>{t("loading")}</Text>;
   }
   if (settings.status === "error") {
-    return <Text style={{ color: theme.colors.statusDanger }}>Could not load settings.</Text>;
+    return <Text style={{ color: theme.colors.statusDanger }}>{t("loadError")}</Text>;
   }
   if (settings.status === "invalid") {
     return (
-      <SettingsSection title="Recap">
+      <SettingsSection title={t("recap")}>
         <SettingsCard>
           <SettingsAction
-            label="Stored settings are invalid"
+            label={t("invalidSettings")}
             hint={settings.error}
-            actionLabel="Reset to defaults"
+            actionLabel={t("resetDefaults")}
             onPress={() => void settings.reset()}
           />
         </SettingsCard>

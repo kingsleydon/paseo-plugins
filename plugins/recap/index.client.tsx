@@ -1,4 +1,5 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
+import { localizeRecapError, messages } from "./client/messages";
 import { RecapLine } from "./client/recap-line";
 import { createRecapPills } from "./client/pills";
 import { RecapSettingsScreen } from "./client/settings-screen";
@@ -17,7 +18,7 @@ export default function contribute(client: PluginClientContext) {
 
   const removeSettings = client.addSettingsScreen({
     id: "recap",
-    title: "Recap",
+    title: messages.message("recap"),
     icon: "ScrollText",
     Component: RecapSettingsScreen,
   });
@@ -26,13 +27,13 @@ export default function contribute(client: PluginClientContext) {
     // Not "recap": plugin commands take precedence over provider commands, and Claude Code agents
     // already offer their own /recap.
     name: "paseo-recap",
-    description: "Summarize where this agent stands",
+    description: messages.message("commandDescription"),
     argumentHint: "",
     context: "agent",
     async onSubmit({ agent, rpc }) {
       // The pill shows progress; the RPC resolves once the recap is written.
       const view = await rpc(recapRegenerateRpc, { agentId: agent.id });
-      if (view.error) throw new Error(view.error);
+      if (view.error) throw new Error(localizeRecapError(view.error, (key, ...args) => client.i18n.t(messages, key, ...args)));
     },
   });
 
