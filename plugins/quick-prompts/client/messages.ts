@@ -97,7 +97,7 @@ const en = {
 
 const es = {
   title: "Prompts rápidos",
-  composerUnavailable: "El editor de mensajes de este agente no está disponible.",
+  composerUnavailable: "El campo de mensaje de este agente no está disponible.",
   addPill: "Agregar prompt rápido",
   addPillTitle: "Agrega un prompt rápido en la configuración",
   sendPrompt: "Enviar prompt rápido: {{label}}",
@@ -140,7 +140,7 @@ const es = {
   unsavedEdits: "Cambios sin guardar",
   unsavedEditsHint: "Estos prompts se eliminaron en otro dispositivo antes de que se guardaran tus cambios.",
   discardEdits: "Descartar estos cambios",
-  dismiss: "Descartar",
+  dismiss: "Cerrar",
   pasteExport: "Pega el texto que copiaste con Exportar.",
   nothingToImport: "No hay prompts para importar.",
   importTooMany: "Importa como máximo {{max}} prompts rápidos.",
@@ -178,7 +178,7 @@ const es = {
   saved: "Guardado",
   notSaved: "Sin guardar",
   intro:
-    "Los prompts rápidos aparecen sobre el editor de mensajes de cada agente, como botones separados o en un menú Prompts. Al elegir uno, se envía el prompt a ese agente o, si Enviar de inmediato está desactivado, se coloca en el editor. Los cambios se guardan automáticamente.",
+    "Los prompts rápidos aparecen sobre el campo de mensaje de cada agente, como botones separados o en un menú Prompts. Al elegir uno, se envía el prompt a ese agente o, si Enviar de inmediato está desactivado, se coloca en el campo. Los cambios se guardan automáticamente.",
   noPrompts: "Todavía no hay prompts rápidos.",
   promptCount: "{{saved}} de {{max}} prompts rápidos.",
   labelLimit: "Las etiquetas pueden tener hasta {{max}} caracteres.",
@@ -186,13 +186,13 @@ const es = {
   showAs: "Mostrar prompts como",
   showAsHint: "Los botones separados muestran un botón por prompt; un solo botón con menú los reúne en un menú.",
   sendRightAway: "Enviar de inmediato",
-  sendRightAwayHint: "Activado: el prompt se envía al tocarlo. Desactivado: va al editor para que puedas modificarlo antes.",
+  sendRightAwayHint: "Activado: el prompt se envía al tocarlo. Desactivado: va al campo para que puedas modificarlo antes.",
   loading: "Cargando prompts rápidos…",
 } satisfies Record<keyof typeof en, string>;
 
 const zhCN = {
   title: "快捷提示词",
-  composerUnavailable: "此智能体的输入框不可用。",
+  composerUnavailable: "此智能体的消息输入框不可用。",
   addPill: "添加快捷提示词",
   addPillTitle: "在设置中添加快捷提示词",
   sendPrompt: "发送快捷提示词：{{label}}",
@@ -233,7 +233,7 @@ const zhCN = {
   unsavedEdits: "未保存的编辑",
   unsavedEditsHint: "这些提示词在你的编辑保存前已在另一台设备上删除。",
   discardEdits: "放弃这些编辑",
-  dismiss: "忽略",
+  dismiss: "关闭",
   pasteExport: "请粘贴通过导出复制的文本。",
   nothingToImport: "没有可导入的提示词。",
   importTooMany: "最多导入 {{max}} 个快捷提示词。",
@@ -270,7 +270,7 @@ const zhCN = {
   saved: "已保存",
   notSaved: "未保存",
   intro:
-    "快捷提示词显示在每个智能体的输入框上方，可以分开显示，也可以合并到一个提示词菜单中。选择一个后会将提示词发送给该智能体；关闭立即发送时，则会放入输入框。更改会自动保存。",
+    "快捷提示词显示在每个智能体的消息输入框上方，可以分开显示，也可以合并到一个提示词菜单中。选择一个后会将提示词发送给该智能体；关闭立即发送时，则会放入消息输入框。更改会自动保存。",
   noPrompts: "还没有快捷提示词。",
   promptCount: "{{saved}}/{{max}} 个快捷提示词。",
   labelLimit: "标签最多 {{max}} 个字符。",
@@ -278,7 +278,7 @@ const zhCN = {
   showAs: "提示词显示方式",
   showAsHint: "分开显示时每个提示词一个按钮；合并为一个菜单时全部放在同一个菜单中。",
   sendRightAway: "立即发送",
-  sendRightAwayHint: "开启：点按提示词即发送。关闭：放入输入框，方便你先编辑。",
+  sendRightAwayHint: "开启：点按提示词即发送。关闭：放入消息输入框，方便你先编辑。",
   loading: "正在加载快捷提示词…",
 } satisfies Record<keyof typeof en, string>;
 
