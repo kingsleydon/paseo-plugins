@@ -9,5 +9,11 @@
     "assets/pills.png",
     "assets/menu.png",
     "assets/settings.png"
-  ]
+  ],
+  "translations": {
+    "zh-CN": {
+      "name": "快捷提示词",
+      "description": "把常用提示词变成每个智能体消息输入框上方的一键按钮。"
+    }
+  }
 }
