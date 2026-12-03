@@ -74,3 +74,13 @@ it("translates contributor labels and model errors in regional Spanish", () => {
   );
   spanish.dispose();
 });
+
+it("resolves pill labels in Japanese and Arabic", () => {
+  const recap = makeRecap({ generatedAt: "2026-10-07T11:57:00.000Z" });
+  const pill = pillPresentation({ ...base, recap }, NOW);
+  for (const [locale, label] of [["ja", "要約 · 3分"], ["ar", "ملخص · 3 د"]]) {
+    const runtime = new PluginTranslationRuntime({ getLocale: () => locale, subscribe: () => () => {} });
+    expect(runtime.resolve(pill.label)).toBe(label);
+    runtime.dispose();
+  }
+});
