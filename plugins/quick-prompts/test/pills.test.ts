@@ -1,12 +1,19 @@
-import type { PluginButton, PluginComposerPillContribution } from "@getpaseo/plugin/client";
+import type { PluginButton, PluginComposerPillContribution, PluginText } from "@getpaseo/plugin/client";
+import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import { describe, expect, it } from "vitest";
+import { messages, type Translate } from "../client/messages";
 import { createPromptPills, insertIntoComposer } from "../client/pills";
 import type { PromptDisplay, QuickPrompt } from "../shared/prompts";
+
+const runtime = (locale: string) => new PluginTranslationRuntime({ getLocale: () => locale, subscribe: () => () => {} });
+const english = runtime("en");
+const t: Translate = (key, ...args) => english.t(messages, key, ...args);
+const text = (value: PluginText | undefined) => (value === undefined ? undefined : english.resolve(value));
 
 interface FakePill {
   agentId: string;
   id: string;
-  button: PluginButton;
+  button: PluginButton<PluginText>;
   removed: boolean;
 }
 
@@ -16,7 +23,7 @@ function setup(settle: () => Promise<void> = async () => {}) {
   const inserted: Array<[string, string]> = [];
   let settingsOpened = 0;
   const controller = createPromptPills({
-    addComposerPill({ id, agentId, button }: PluginComposerPillContribution) {
+    addComposerPill({ id, agentId, button }: PluginComposerPillContribution<PluginText>) {
       if (pills.some((pill) => !pill.removed && pill.agentId === agentId && pill.id === id)) {
         throw new Error(`Duplicate pill ${id}`);
       }
@@ -46,12 +53,12 @@ function setup(settle: () => Promise<void> = async () => {}) {
   const shown = () => {
     const result: Record<string, Array<string | undefined>> = {};
     for (const pill of pills.filter(({ removed }) => !removed)) {
-      (result[pill.agentId] ??= []).push(pill.button.label);
+      (result[pill.agentId] ??= []).push(text(pill.button.label));
     }
     return result;
   };
   const press = async (agentId: string, label: string) => {
-    const pill = pills.find((item) => !item.removed && item.agentId === agentId && item.button.label === label);
+    const pill = pills.find((item) => !item.removed && item.agentId === agentId && text(item.button.label) === label);
     if (pill?.button.behavior.kind !== "action") throw new Error(`No action pill ${label} on ${agentId}`);
     await pill.button.behavior.onPress();
   };
@@ -59,12 +66,12 @@ function setup(settle: () => Promise<void> = async () => {}) {
   const menu = (agentId: string) => {
     const pill = pills.find((item) => !item.removed && item.agentId === agentId);
     if (pill?.button.behavior.kind !== "menu") throw new Error(`No menu pill on ${agentId}`);
-    return pill.button.behavior.items.map((item) => (item.kind === "item" ? item.title : "---"));
+    return pill.button.behavior.items.map((item) => (item.kind === "item" ? text(item.title) : "---"));
   };
   const choose = async (agentId: string, title: string) => {
     const pill = pills.find((item) => !item.removed && item.agentId === agentId);
     if (pill?.button.behavior.kind !== "menu") throw new Error(`No menu pill on ${agentId}`);
-    const item = pill.button.behavior.items.find((entry) => entry.kind === "item" && entry.title === title);
+    const item = pill.button.behavior.items.find((entry) => entry.kind === "item" && text(entry.title) === title);
     if (item?.kind !== "item" || item.behavior.kind !== "action") throw new Error(`No menu action ${title}`);
     await item.behavior.onPress();
   };
@@ -249,7 +256,7 @@ describe("createPromptPills", () => {
     controller.setSettings(library([review, tests], "pills", false));
     const registered = pills.length;
     await press("a", "Review");
-    expect(pills.find((pill) => pill.agentId === "a" && pill.button.label === "Review")?.button.title).toBe(
+    expect(text(pills.find((pill) => pill.agentId === "a" && pill.button.label === "Review")?.button.title)).toBe(
       "Insert quick prompt: Review",
     );
 
@@ -295,16 +302,30 @@ describe("insertIntoComposer", () => {
       },
       "a",
       "Review the changes.",
+      t,
     );
     expect(asked).toEqual([{ agentId: "a" }]);
     expect(calls).toEqual(["insert:Review the changes.", "focus"]);
   });
 
   it("rejects, for the pill to report, when there is no composer or it refuses the text or focus", async () => {
-    await expect(insertIntoComposer(() => [], "a", "x")).rejects.toThrow("This agent's composer is not available.");
+    await expect(insertIntoComposer(() => [], "a", "x", t)).rejects.toThrow("This agent's composer is not available.");
     const calls: string[] = [];
-    await expect(insertIntoComposer(() => [composer(calls, "insert")], "a", "x")).rejects.toThrow("locked");
+    await expect(insertIntoComposer(() => [composer(calls, "insert")], "a", "x", t)).rejects.toThrow("locked");
     expect(calls).toEqual([]);
-    await expect(insertIntoComposer(() => [composer(calls, "focus")], "a", "x")).rejects.toThrow("not on screen");
+    await expect(insertIntoComposer(() => [composer(calls, "focus")], "a", "x", t)).rejects.toThrow("not on screen");
+  });
+});
+
+describe("pill text", () => {
+  it("resolves in the app language", () => {
+    const { controller, pills } = setup();
+    controller.setAgents([agent("a")]);
+    controller.setSettings(library([review], "menu", false));
+    const [pill] = pills;
+    if (!pill?.button.label) throw new Error("No menu pill");
+    const chinese = runtime("zh-CN");
+    expect(chinese.resolve(pill.button.label)).toBe("提示词");
+    expect(chinese.resolve(pill.button.title)).toBe("插入快捷提示词");
   });
 });

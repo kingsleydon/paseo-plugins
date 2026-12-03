@@ -4,14 +4,16 @@ import type {
   PluginComposer,
   PluginComposerPillContribution,
   PluginComposerSelector,
+  PluginText,
 } from "@getpaseo/plugin/client";
 import type { QuickPrompt, QuickPromptsSettings } from "../shared/prompts";
+import { messages, type Translate } from "./messages";
 
 const ADD_PILL_ID = "add-quick-prompt";
 const MENU_PILL_ID = "quick-prompts";
 
 export interface PromptPillHost {
-  addComposerPill(contribution: PluginComposerPillContribution): PluginButtonRegistration;
+  addComposerPill(contribution: PluginComposerPillContribution<PluginText>): PluginButtonRegistration<PluginText>;
   send(agentId: string, text: string): Promise<void>;
   /** Puts the text in the agent's composer without sending it. */
   insert(agentId: string, text: string): Promise<void>;
@@ -26,9 +28,10 @@ export async function insertIntoComposer(
   composers: (selector: PluginComposerSelector) => readonly Pick<PluginComposer, "insertText" | "focus">[],
   agentId: string,
   text: string,
+  t: Translate,
 ): Promise<void> {
   const [composer] = composers({ agentId });
-  if (!composer) throw new Error("This agent's composer is not available.");
+  if (!composer) throw new Error(t("composerUnavailable"));
   composer.insertText(text);
   await composer.focus();
 }
@@ -52,13 +55,13 @@ export interface PromptPills {
 interface PillSpec {
   id: string;
   content: string;
-  button(agentId: string): PluginButton;
+  button(agentId: string): PluginButton<PluginText>;
 }
 
 interface Pill {
   id: string;
   content: string;
-  registration: PluginButtonRegistration;
+  registration: PluginButtonRegistration<PluginText>;
 }
 
 interface AgentPills {
@@ -102,9 +105,9 @@ export function createPromptPills(host: PromptPillHost): PromptPills {
     id: ADD_PILL_ID,
     content: "",
     button: () => ({
-      title: "Add a quick prompt in settings",
+      title: messages.message("addPillTitle"),
       icon: "Plus",
-      label: "Add quick prompt",
+      label: messages.message("addPill"),
       behavior: { kind: "action", onPress: () => host.openSettings() },
     }),
   };
@@ -113,7 +116,7 @@ export function createPromptPills(host: PromptPillHost): PromptPills {
     id: `prompt-${prompt.id}`,
     content: JSON.stringify([prompt.label, prompt.text, sendRightAway]),
     button: (agentId) => ({
-      title: `${sendRightAway ? "Send" : "Insert"} quick prompt: ${prompt.label}`,
+      title: messages.message(sendRightAway ? "sendPrompt" : "insertPrompt", { label: prompt.label }),
       icon: "Zap",
       label: prompt.label,
       // Paseo marks the pill busy until the press settles and shows a failure in a toast.
@@ -125,9 +128,9 @@ export function createPromptPills(host: PromptPillHost): PromptPills {
     id: MENU_PILL_ID,
     content: JSON.stringify([prompts, sendRightAway]),
     button: (agentId) => ({
-      title: sendRightAway ? "Send a quick prompt" : "Insert a quick prompt",
+      title: messages.message(sendRightAway ? "sendMenu" : "insertMenu"),
       icon: "Zap",
-      label: "Prompts",
+      label: messages.message("menuPill"),
       behavior: {
         kind: "menu",
         items: [
@@ -141,7 +144,7 @@ export function createPromptPills(host: PromptPillHost): PromptPills {
           {
             kind: "item",
             id: "manage",
-            title: "Manage prompts",
+            title: messages.message("managePrompts"),
             icon: "Settings",
             behavior: { kind: "action", onPress: () => host.openSettings() },
           },

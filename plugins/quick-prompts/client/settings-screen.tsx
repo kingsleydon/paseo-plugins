@@ -1,4 +1,11 @@
-import { usePaseo, useRpc, useSettings, type PluginSurfaceProps, type SettingsState } from "@getpaseo/plugin/client";
+import {
+  usePaseo,
+  useRpc,
+  useSettings,
+  useTranslation,
+  type PluginSurfaceProps,
+  type SettingsState,
+} from "@getpaseo/plugin/client";
 import {
   copyText,
   Icon,
@@ -32,25 +39,16 @@ import {
 import { createAutosave, draftKey, orphanedDrafts, type Autosave, type AutosaveState, type Field } from "./autosave";
 import { movePrompt, setDisplay, setSendRightAway, settingsContract, type SettingsDoc } from "./edits";
 import { followPromptChanges } from "./follow";
+import { messages, promptIssueMessage, type Translate } from "./messages";
 import { exportPrompts, importPrompts, parseImport } from "./transfer";
 
 type Settings = SettingsState<typeof quickPromptsSettings.schema>;
 type Theme = PluginSurfaceProps["theme"];
 
-const DISPLAY_OPTIONS: ReadonlyArray<{ label: string; value: PromptDisplay }> = [
-  { label: "Separate pills", value: "pills" },
-  { label: "One menu pill", value: "menu" },
-];
-
-const FIND_PROMPTS_PROMPT =
-  "Look through my past Paseo agent sessions using the Paseo tools (list my agents and read their " +
-  "activity) and find the follow-up messages I send most often. Suggest the 5 most useful quick prompts " +
-  "for me. For each one give a short label (40 characters or fewer) and the full prompt text, written so " +
-  "it works for any task. Do not change anything; just list them so I can add them in Quick prompts.";
-
 /** The first validation message for one field, or `null` when it would save. */
-function fieldError(field: Field, value: string): string | null {
-  return QuickPromptSchema.shape[field].safeParse(value).error?.issues[0]?.message ?? null;
+function fieldError(field: Field, value: string, t: Translate): string | null {
+  const issue = QuickPromptSchema.shape[field].safeParse(value).error?.issues[0];
+  return issue ? promptIssueMessage(field, issue.code, t) : null;
 }
 
 const LINE_HEIGHT = 20;
@@ -170,6 +168,7 @@ function CompactInput({
   onChangeText(text: string): void;
   onBlur?(): void;
 }) {
+  const { t } = useTranslation(messages);
   const multiline = field === "text";
   // The input has no padding of its own, so its content height is the height of its text.
   const [contentHeight, setContentHeight] = useState(LINE_HEIGHT);
@@ -183,7 +182,7 @@ function CompactInput({
           scrollEnabled={multiline && contentHeight > maxHeight}
           accessibilityLabel={accessibilityLabel}
           value={value}
-          placeholder={multiline ? "Prompt sent to the agent" : "Label"}
+          placeholder={multiline ? t("promptPlaceholder") : t("labelPlaceholder")}
           placeholderTextColor={theme.colors.foregroundMuted}
           onChangeText={onChangeText}
           onBlur={onBlur}
@@ -249,14 +248,15 @@ function PromptEditor({
   theme: Theme;
   styles: Styles;
 }) {
-  const name = prompt.label || `quick prompt ${index + 1}`;
+  const { t } = useTranslation(messages);
+  const name = prompt.label || t("unnamedPrompt", { number: index + 1 });
   const input = (field: Field, accessibilityLabel: string) => {
     const draft = state.drafts.get(draftKey(prompt.id, field));
     return (
       <CompactInput
         field={field}
         value={draft?.text ?? prompt[field]}
-        error={draft?.showError ? fieldError(field, draft.text) : null}
+        error={draft?.showError ? fieldError(field, draft.text, t) : null}
         accessibilityLabel={accessibilityLabel}
         style={field === "label" ? styles.labelColumn : styles.textColumn}
         theme={theme}
@@ -270,13 +270,13 @@ function PromptEditor({
     <PromptRow
       compact={compact}
       styles={styles}
-      label={input("label", `Label for ${name}`)}
-      text={input("text", `Prompt for ${name}`)}
+      label={input("label", t("labelFor", { name }))}
+      text={input("text", t("promptFor", { name }))}
       actions={
         <View style={styles.actions}>
           <IconButton
             icon="ArrowUp"
-            accessibilityLabel={`Move ${name} up`}
+            accessibilityLabel={t("moveUp", { name })}
             color={theme.colors.foreground}
             disabled={index === 0}
             styles={styles}
@@ -284,7 +284,7 @@ function PromptEditor({
           />
           <IconButton
             icon="ArrowDown"
-            accessibilityLabel={`Move ${name} down`}
+            accessibilityLabel={t("moveDown", { name })}
             color={theme.colors.foreground}
             disabled={index === count - 1}
             styles={styles}
@@ -292,7 +292,7 @@ function PromptEditor({
           />
           <IconButton
             icon="Trash2"
-            accessibilityLabel={`Delete ${name}`}
+            accessibilityLabel={t("deletePrompt", { name })}
             color={theme.colors.statusDanger}
             busy={state.deleting.has(prompt.id)}
             styles={styles}
@@ -319,6 +319,7 @@ function NewPromptRow({
   theme: Theme;
   styles: Styles;
 }) {
+  const { t } = useTranslation(messages);
   const { label, text, showErrors } = state.newPrompt;
   const disabled = state.adding || count >= MAX_PROMPTS;
   return (
@@ -329,8 +330,8 @@ function NewPromptRow({
         <CompactInput
           field="label"
           value={label}
-          error={showErrors ? fieldError("label", label) : null}
-          accessibilityLabel="Label for the new quick prompt"
+          error={showErrors ? fieldError("label", label, t) : null}
+          accessibilityLabel={t("newLabel")}
           style={styles.labelColumn}
           theme={theme}
           styles={styles}
@@ -341,8 +342,8 @@ function NewPromptRow({
         <CompactInput
           field="text"
           value={text}
-          error={showErrors ? fieldError("text", text) : null}
-          accessibilityLabel="Prompt for the new quick prompt"
+          error={showErrors ? fieldError("text", text, t) : null}
+          accessibilityLabel={t("newPrompt")}
           style={styles.textColumn}
           theme={theme}
           styles={styles}
@@ -352,13 +353,13 @@ function NewPromptRow({
       actions={
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Add quick prompt"
+          accessibilityLabel={t("addPill")}
           accessibilityState={{ disabled, busy: state.adding }}
           disabled={disabled}
           onPress={() => void store.add()}
           style={disabled ? [styles.addButton, styles.disabled] : styles.addButton}
         >
-          <Text style={styles.addText}>{state.adding ? "Adding…" : "Add"}</Text>
+          <Text style={styles.addText}>{state.adding ? t("adding") : t("add")}</Text>
         </Pressable>
       }
     />
@@ -368,6 +369,7 @@ function NewPromptRow({
 /** Text typed into prompts that were deleted on another device, kept until copied or dismissed. */
 function UnsavedEdits({ state, store, styles }: { state: AutosaveState; store: Autosave; styles: Styles }) {
   const toast = useToast();
+  const { t } = useTranslation(messages);
   const orphans = orphanedDrafts(state);
   if (orphans.length === 0) return null;
   const promptIds = [...new Set(orphans.map(({ promptId }) => promptId))];
@@ -375,24 +377,24 @@ function UnsavedEdits({ state, store, styles }: { state: AutosaveState; store: A
     .map((promptId) =>
       orphans
         .filter((draft) => draft.promptId === promptId)
-        .map((draft) => `${draft.field === "label" ? "Label" : "Prompt"}: ${draft.text}`)
+        .map((draft) => t(draft.field === "label" ? "draftLabel" : "draftPrompt", { text: draft.text }))
         .join("\n"),
     )
     .join("\n\n");
   const copy = async (): Promise<void> => {
     try {
       await copyText(text);
-      toast.show("Copied", { variant: "success" });
+      toast.show(t("copied"), { variant: "success" });
     } catch {
-      toast.error("Could not copy. Select the text and use Copy.");
+      toast.error(t("copySelectError"));
     }
   };
   return (
     <SettingsCard>
       <SettingsAction
-        label="Unsaved edits"
-        hint="These prompts were deleted on another device before your edits were saved."
-        actionLabel="Copy"
+        label={t("unsavedEdits")}
+        hint={t("unsavedEditsHint")}
+        actionLabel={t("copy")}
         onPress={() => void copy()}
       />
       <View style={styles.editor}>
@@ -400,7 +402,7 @@ function UnsavedEdits({ state, store, styles }: { state: AutosaveState; store: A
           {text}
         </Text>
       </View>
-      <SettingsAction label="Discard these edits" actionLabel="Dismiss" onPress={() => store.dismissOrphans()} />
+      <SettingsAction label={t("discardEdits")} actionLabel={t("dismiss")} onPress={() => store.dismissOrphans()} />
     </SettingsCard>
   );
 }
@@ -418,6 +420,7 @@ function TransferPrompts({
   styles: Styles;
 }) {
   const toast = useToast();
+  const { t } = useTranslation(messages);
   const [open, setOpen] = useState(false);
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -427,14 +430,14 @@ function TransferPrompts({
   const copy = async (): Promise<void> => {
     try {
       await copyText(exportPrompts(state.doc.values));
-      toast.show("Copied", { variant: "success" });
+      toast.show(t("copied"), { variant: "success" });
     } catch {
-      toast.error("Could not copy. Try again.");
+      toast.error(t("copyError"));
     }
   };
   const runImport = async (replace: boolean): Promise<void> => {
     if (busy.current) return;
-    const parsed = parseImport(text);
+    const parsed = parseImport(text, t);
     if ("error" in parsed) {
       setError(parsed.error);
       return;
@@ -449,13 +452,13 @@ function TransferPrompts({
     if (result === "saved") {
       setText("");
       setOpen(false);
-      toast.show(replace ? "Prompts replaced" : "Prompts added", { variant: "success" });
+      toast.show(replace ? t("promptsReplaced") : t("promptsAdded"), { variant: "success" });
     } else if (result === "unchanged") {
       // Adding would go over the maximum, or every prompt is already saved.
       setError(
         edit(store.getState().doc.values)
-          ? "These prompts are already saved."
-          : `That would be more than ${MAX_PROMPTS} quick prompts. Use Replace all, or delete some first.`,
+          ? t("alreadySaved")
+          : t("overMax", { max: MAX_PROMPTS }),
       );
     }
   };
@@ -463,34 +466,31 @@ function TransferPrompts({
   return (
     <SettingsCard>
       <SettingsAction
-        label="Export"
-        hint="Copy your quick prompts to import on another host."
-        actionLabel="Copy"
+        label={t("export")}
+        hint={t("exportHint")}
+        actionLabel={t("copy")}
         disabled={state.doc.values.prompts.length === 0}
         onPress={() => void copy()}
       />
       <SettingsAction
-        label="Import"
-        hint="Add or replace prompts with ones copied on another host."
-        actionLabel="Import…"
+        label={t("import")}
+        hint={t("importHint")}
+        actionLabel={t("importAction")}
         onPress={() => {
           setError(null);
           setOpen(true);
         }}
       />
-      <Modal title="Import quick prompts" open={open} onOpenChange={setOpen}>
+      <Modal title={t("importTitle")} open={open} onOpenChange={setOpen}>
         <Modal.Content>
-          <Text style={styles.intro}>
-            Paste the text copied with Export. Add puts the prompts after yours and skips ones already saved; Replace
-            all deletes your prompts first.
-          </Text>
+          <Text style={styles.intro}>{t("importIntro")}</Text>
           <View>
             <View style={styles.field}>
               <ModalTextInput
                 multiline
-                accessibilityLabel="Quick prompts to import"
+                accessibilityLabel={t("importInput")}
                 value={text}
-                placeholder="Paste prompts copied with Export"
+                placeholder={t("importPlaceholder")}
                 placeholderTextColor={theme.colors.foregroundMuted}
                 onChangeText={(value) => {
                   setText(value);
@@ -509,7 +509,7 @@ function TransferPrompts({
               onPress={() => void runImport(true)}
               style={disabled ? [styles.secondaryButton, styles.disabled] : styles.secondaryButton}
             >
-              <Text style={styles.dangerText}>Replace all</Text>
+              <Text style={styles.dangerText}>{t("replaceAll")}</Text>
             </Pressable>
             <Pressable
               accessibilityRole="button"
@@ -518,7 +518,7 @@ function TransferPrompts({
               onPress={() => void runImport(false)}
               style={disabled ? [styles.addButton, styles.disabled] : styles.addButton}
             >
-              <Text style={styles.addText}>{importing ? "Importing…" : "Add"}</Text>
+              <Text style={styles.addText}>{importing ? t("importing") : t("add")}</Text>
             </Pressable>
           </View>
         </Modal.Content>
@@ -529,25 +529,27 @@ function TransferPrompts({
 
 function FindPromptsTip({ styles }: { styles: Styles }) {
   const toast = useToast();
+  const { t } = useTranslation(messages);
+  const prompt = t("findPromptsPrompt");
   const copy = async (): Promise<void> => {
     try {
-      await copyText(FIND_PROMPTS_PROMPT);
-      toast.show("Copied", { variant: "success" });
+      await copyText(prompt);
+      toast.show(t("copied"), { variant: "success" });
     } catch {
-      toast.error("Could not copy. Select the text and use Copy.");
+      toast.error(t("copySelectError"));
     }
   };
   return (
     <SettingsCard>
       <SettingsAction
-        label="Not sure what to add?"
-        hint="Ask an agent to look through your past sessions and suggest your most useful quick prompts."
-        actionLabel="Copy prompt"
+        label={t("tipTitle")}
+        hint={t("tipHint")}
+        actionLabel={t("copyPrompt")}
         onPress={() => void copy()}
       />
       <View style={styles.editor}>
         <Text selectable style={styles.tipPrompt}>
-          {FIND_PROMPTS_PROMPT}
+          {prompt}
         </Text>
       </View>
     </SettingsCard>
@@ -557,20 +559,21 @@ function FindPromptsTip({ styles }: { styles: Styles }) {
 /** A failed or unreadable settings read, with a way to read again or reset. */
 function LoadProblem({ settings, styles, onReload }: { settings: Settings; styles: Styles; onReload(): void }) {
   const toast = useToast();
+  const { t } = useTranslation(messages);
   if (settings.status !== "error" && settings.status !== "invalid") return null;
   const reset = async (): Promise<void> => {
-    if (!(await settings.reset())) toast.error("Could not reset quick prompts. Try again.");
+    if (!(await settings.reset())) toast.error(t("resetError"));
   };
   return (
     <>
       <Text style={styles.message}>{settings.error}</Text>
       <SettingsCard>
-        <SettingsAction label="Try again" actionLabel="Reload" onPress={onReload} />
+        <SettingsAction label={t("tryAgain")} actionLabel={t("reload")} onPress={onReload} />
         {settings.status === "invalid" ? (
           <SettingsAction
-            label="Delete the saved quick prompts"
-            hint="The stored data cannot be read."
-            actionLabel={settings.saving ? "Resetting…" : "Reset"}
+            label={t("deleteSaved")}
+            hint={t("unreadable")}
+            actionLabel={settings.saving ? t("resetting") : t("reset")}
             disabled={settings.saving}
             onPress={() => void reset()}
           />
@@ -588,22 +591,23 @@ function PromptLibrary({
 }: { initial: SettingsDoc; settings: Settings } & PluginSurfaceProps) {
   const styles = useStyles(theme, layout.compact);
   const toast = useToast();
+  const { t } = useTranslation(messages);
   const paseo = usePaseo();
   // The store outlives renders; it reaches the current RPCs and toast through this ref.
   const write = useRpc(settingsContract.write);
   const read = useRpc(settingsContract.read);
-  const host = useRef({ write, read, toast });
-  host.current = { write, read, toast };
+  const host = useRef({ write, read, toast, t });
+  host.current = { write, read, toast, t };
   const [store] = useState(() =>
     createAutosave(initial, {
       io: { write: (input) => host.current.write(input), read: () => host.current.read({}) },
       onProblem(problem, error) {
         if (problem === "stale") {
-          host.current.toast.error("Quick prompts changed elsewhere, so this change was not saved.");
+          host.current.toast.error(host.current.t("staleError"));
           return;
         }
         console.error("[paseo-quick-prompts] failed to save quick prompts", error);
-        host.current.toast.error("Could not save quick prompts. Try again.");
+        host.current.toast.error(host.current.t("saveError"));
       },
     }),
   );
@@ -619,26 +623,32 @@ function PromptLibrary({
   // Closing the screen saves what can be saved and says when something could not be.
   useEffect(
     () => () => {
-      if (store.flush() > 0) host.current.toast.error("Some quick prompt edits could not be saved.");
+      if (store.flush() > 0) host.current.toast.error(host.current.t("unsavedOnClose"));
     },
     [store],
   );
 
   const prompts = state.doc.values.prompts;
-  const status = state.saving ? "Saving…" : state.last === "saved" ? "Saved" : state.last === "failed" ? "Not saved" : null;
+  const displayOptions: ReadonlyArray<{ label: string; value: PromptDisplay }> = [
+    { label: t("separatePills"), value: "pills" },
+    { label: t("oneMenuPill"), value: "menu" },
+  ];
+  const status = state.saving
+    ? t("saving")
+    : state.last === "saved"
+      ? t("saved")
+      : state.last === "failed"
+        ? t("notSaved")
+        : null;
 
   return (
     <SettingsSection
-      title="Quick prompts"
+      title={t("title")}
       trailing={
         status ? <Text style={state.last === "failed" && !state.saving ? styles.statusError : styles.status}>{status}</Text> : undefined
       }
     >
-      <Text style={styles.intro}>
-        Quick prompts appear above every agent's composer, as separate pills or in one Prompts menu. Choosing one
-        sends the prompt to that agent, or with Send right away off, puts it in the composer. Changes save
-        automatically.
-      </Text>
+      <Text style={styles.intro}>{t("intro")}</Text>
       <LoadProblem
         settings={settings}
         styles={styles}
@@ -672,20 +682,22 @@ function PromptLibrary({
         />
       </SettingsCard>
       <Text style={styles.caption}>
-        {prompts.length === 0 ? "No quick prompts yet." : `${prompts.length} of ${MAX_PROMPTS} quick prompts.`} Labels
-        can be up to {LABEL_MAX_LENGTH} characters.
+        {t("sentences", {
+          first: prompts.length === 0 ? t("noPrompts") : t("promptCount", { saved: prompts.length, max: MAX_PROMPTS }),
+          second: t("labelLimit", { max: LABEL_MAX_LENGTH }),
+        })}
       </Text>
       <SettingsCard>
         <SettingsSelect
-          label="Show prompts as"
-          hint="Separate pills show one pill per prompt; one menu pill keeps them in a single menu."
+          label={t("showAs")}
+          hint={t("showAsHint")}
           value={state.doc.values.display}
-          options={DISPLAY_OPTIONS}
+          options={displayOptions}
           onValueChange={(display) => void store.save(setDisplay(display))}
         />
         <SettingsSwitch
-          label="Send right away"
-          hint="On: a prompt is sent when you tap it. Off: it goes into the composer so you can edit it first."
+          label={t("sendRightAway")}
+          hint={t("sendRightAwayHint")}
           value={state.doc.values.sendRightAway}
           onValueChange={(sendRightAway) => void store.save(setSendRightAway(sendRightAway))}
         />
@@ -699,6 +711,7 @@ function PromptLibrary({
 export function QuickPromptsSettingsScreen(props: PluginSurfaceProps) {
   const settings = useSettings(quickPromptsSettings);
   const styles = useStyles(props.theme, props.layout.compact);
+  const { t } = useTranslation(messages);
   // The editor starts from the first successful read and then stays mounted, so a later failed
   // read does not take typed text with it.
   const initial = useRef<SettingsDoc | null>(null);
@@ -706,9 +719,9 @@ export function QuickPromptsSettingsScreen(props: PluginSurfaceProps) {
     initial.current = { values: settings.values, revision: settings.revision };
   }
   if (initial.current) return <PromptLibrary initial={initial.current} settings={settings} {...props} />;
-  if (settings.status === "loading") return <Text style={styles.message}>Loading quick prompts…</Text>;
+  if (settings.status === "loading") return <Text style={styles.message}>{t("loading")}</Text>;
   return (
-    <SettingsSection title="Quick prompts">
+    <SettingsSection title={t("title")}>
       <LoadProblem settings={settings} styles={styles} onReload={() => void settings.reload()} />
     </SettingsSection>
   );
