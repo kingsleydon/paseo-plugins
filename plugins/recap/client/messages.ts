@@ -1,4 +1,5 @@
 import { defineTranslations, type useTranslation } from "@getpaseo/plugin/client";
+import { RECAP_ERRORS } from "../shared/recap";
 
 const en = {
   recap: "Recap",
@@ -24,10 +25,7 @@ const en = {
   timelineWithNext: "Recap: {{summary}} Next: {{nextAction}}",
   stale: "Out of date · ",
   manual: " · manual",
-  generateError: "Could not generate a recap.",
-  agentRunning: "The agent is running. Try again when it is idle.",
-  noConversation: "There is no conversation to recap yet.",
-  noGenerator: "No recap model is available. Log in to the claude, codex, or opencode CLI, or pick a model in the plugin settings.",
+  ...RECAP_ERRORS,
   regenerateRecap: "Regenerate recap",
   generateRecap: "Generate recap",
   generating: "Generating…",
@@ -74,6 +72,7 @@ const en = {
   loadError: "Could not load settings.",
   invalidSettings: "Stored settings are invalid",
   resetDefaults: "Reset to defaults",
+  modelPlaceholder: "Small model",
   defaultModel: "default model",
   modelLabel: "{{provider}} {{model}}",
   fallbackSeparator: ", then ",
@@ -157,6 +156,7 @@ const es = {
   loadError: "No se pudo cargar la configuración.",
   invalidSettings: "La configuración guardada no es válida",
   resetDefaults: "Restablecer valores",
+  modelPlaceholder: "Modelo pequeño",
   defaultModel: "modelo predeterminado",
   modelLabel: "{{provider}} {{model}}",
   fallbackSeparator: ", luego ",
@@ -169,10 +169,8 @@ const es = {
 export const messages = defineTranslations({ resources: { en, es } });
 export type Translate = ReturnType<typeof useTranslation<typeof en>>["t"];
 
-const recapErrorKeys = ["generateError", "agentRunning", "noConversation", "noGenerator"] as const;
-
 /** The daemon sends English errors over RPC. Resolve the known messages at the UI boundary. */
 export function localizeRecapError(error: string, t: Translate): string {
-  const key = recapErrorKeys.find((key) => en[key] === error);
+  const key = (Object.keys(RECAP_ERRORS) as Array<keyof typeof RECAP_ERRORS>).find((key) => RECAP_ERRORS[key] === error);
   return key ? t(key) : error;
 }

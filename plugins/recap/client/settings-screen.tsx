@@ -250,7 +250,7 @@ function RecapSettingsForm({ settings }: { settings: ReadySettings }) {
               label={t("modelName")}
               hint={t("modelNameHint")}
               initialValue={model}
-              placeholder="Small model"
+              placeholder={t("modelPlaceholder")}
               disabled={false}
               parse={(text) => {
                 const trimmed = text.trim();

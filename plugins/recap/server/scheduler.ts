@@ -1,5 +1,5 @@
 import type { PluginHookAgent, PluginTurnOutcome } from "@getpaseo/plugin/server";
-import type { RecapSettings, RecapState, RecapView, StoredRecap } from "../shared/recap";
+import { RECAP_ERRORS, type RecapSettings, type RecapState, type RecapView, type StoredRecap } from "../shared/recap";
 import { errorMessage, NoGeneratorError, RecapSkippedError } from "./errors";
 import type { GeneratedRecap } from "./generators";
 import { buildRecapHistory, countUserTurns, isCompacting, latestActiveTask } from "./history";
@@ -13,10 +13,6 @@ export const RETRY_DELAY_MS = 30_000;
  * whose turn-ended event never arrives must not suppress the parent forever.
  */
 export const CHILD_BLOCK_MAX_MS = 10 * 60_000;
-
-const GENERIC_FAILURE = "Could not generate a recap.";
-const NO_GENERATOR =
-  "No recap model is available. Log in to the claude, codex, or opencode CLI, or pick a model in the plugin settings.";
 
 export interface AgentContext {
   timeline: readonly AgentTimelineItem[];
@@ -301,14 +297,14 @@ export class RecapScheduler {
       entry.workspaceId = agent.workspaceId ?? entry.workspaceId;
       entry.provider = agent.provider ?? entry.provider;
       // Trust the daemon's live status over hook bookkeeping, which can miss a turn's end.
-      if (agent.running) return skip("The agent is running. Try again when it is idle.");
+      if (agent.running) return skip(RECAP_ERRORS.agentRunning);
       entry.running = false;
       entry.runningSince = null;
       const userTurns = countUserTurns(agent.timeline);
       if (!manual && (isCompacting(agent.timeline) || userTurns < settings.minTurns)) return skip(null);
       const context = { goal: entry.title, activeTask: latestActiveTask(agent.timeline) };
       const history = buildRecapHistory(agent.timeline, historyBudget(context), settings.historyExchanges);
-      if (history === "") return skip("There is no conversation to recap yet.");
+      if (history === "") return skip(RECAP_ERRORS.noConversation);
       this.#setState(entry, "generating", null);
       const generated = await this.#deps.generate(renderPrompt(history, context), abort.signal, {
         agentProvider: entry.provider,
@@ -347,11 +343,11 @@ export class RecapScheduler {
       if (error instanceof NoGeneratorError) {
         // Retrying cannot help until the user fixes their setup; stop for this turn.
         entry.failures = MAX_CONSECUTIVE_FAILURES;
-        this.#setState(entry, "error", NO_GENERATOR);
+        this.#setState(entry, "error", RECAP_ERRORS.noGenerator);
         return;
       }
       entry.failures++;
-      this.#setState(entry, "error", GENERIC_FAILURE);
+      this.#setState(entry, "error", RECAP_ERRORS.generateError);
       this.#deps.log(`recap failed for agent ${entry.id}`, errorMessage(error));
       // Release the in-flight slot first; eligibility rejects agents with work in flight.
       if (entry.inFlight?.abort === abort) entry.inFlight = null;

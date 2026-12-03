@@ -12,6 +12,7 @@ import { RecapScheduler } from "./server/scheduler";
 import { RecapStore } from "./server/store";
 import { UsageGuard } from "./server/usage";
 import {
+  RECAP_ERRORS,
   RECAP_TIMELINE_KIND,
   recapGetRpc,
   recapListRpc,
@@ -188,7 +189,7 @@ export default function contribute(server: PluginServerContext) {
       return await scheduler.regenerate(agentId);
     } catch (error) {
       log(`manual recap failed for agent ${agentId}`, errorMessage(error));
-      return { ...scheduler.view(agentId), state: "error" as const, error: "Could not generate a recap." };
+      return { ...scheduler.view(agentId), state: "error" as const, error: RECAP_ERRORS.generateError };
     }
   });
 

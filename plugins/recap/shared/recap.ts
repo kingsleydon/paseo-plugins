@@ -15,6 +15,20 @@ export function isRecapProvider(value: string): value is RecapProvider {
   return Object.keys(RECAP_PROVIDERS).includes(value);
 }
 
+// Errors -------------------------------------------------------------------------------------
+
+/**
+ * Errors the daemon puts in `RecapView.error`. RPC carries them as English text; the client maps
+ * them back to these keys to show them in the user's language.
+ */
+export const RECAP_ERRORS = {
+  generateError: "Could not generate a recap.",
+  agentRunning: "The agent is running. Try again when it is idle.",
+  noConversation: "There is no conversation to recap yet.",
+  noGenerator:
+    "No recap model is available. Log in to the claude, codex, or opencode CLI, or pick a model in the plugin settings.",
+} as const;
+
 // Settings -------------------------------------------------------------------------------------
 
 /**
